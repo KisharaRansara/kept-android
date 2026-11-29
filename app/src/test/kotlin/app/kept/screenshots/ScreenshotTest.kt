@@ -11,7 +11,10 @@ import app.kept.core.parser.ParserConfig
 import app.kept.core.parser.ReceiptParser
 import app.kept.core.parser.model.Category
 import app.kept.data.ExtractionJson
+import app.kept.data.db.AttachmentEntity
+import app.kept.data.db.AttachmentKind
 import app.kept.data.db.CaptureSource
+import app.kept.ui.LockScreen
 import app.kept.data.db.ExtractionResultEntity
 import app.kept.data.db.ExtractionStatus
 import app.kept.data.db.ExtractionTier
@@ -171,12 +174,27 @@ class ScreenshotTest {
     private fun detail(dark: Boolean) {
         enabled()
         seedHome()
+        runBlocking {
+            // A real-looking photo, total and card, so the receipt screen shows everything it can.
+            val db = app.container.database
+            val rel = "receipts/hp/page-0.jpg"
+            File(app.filesDir, rel).apply { parentFile!!.mkdirs(); writeBytes(File("src/test/resources/sample_receipt.jpg").readBytes()) }
+            db.attachmentDao().insertAll(listOf(AttachmentEntity(receiptId = "hp", kind = AttachmentKind.PAGE_IMAGE, relativePath = rel, pageIndex = 0, sha256 = "x")))
+            db.receiptDao().update(db.receiptDao().get("hp")!!.copy(totalMinor = 34900, paymentLabel = "Visa ···· 4821"))
+        }
         val vm = DetailViewModel(app.container, "hp")
         compose.setContent {
             KeptTheme(dark = dark) { DetailScreen(vm, notificationsOn = true, onBack = {}, onEdit = {}, onDelete = {}) }
         }
         settle()
         save(if (dark) "detail_dark" else "detail_light")
+    }
+
+    @Test fun lock_screen() {
+        enabled()
+        compose.setContent { KeptTheme(dark = false) { LockScreen(onUnlock = {}) } }
+        settle()
+        save("lock_screen")
     }
 
     @Test fun review_needs_check() = review(false, "faded_hardware", Locale("en", "LK"), "review_needs_check")
