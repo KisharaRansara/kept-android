@@ -43,7 +43,7 @@ class Exporter(private val db: KeptDatabase, private val files: AttachmentStore)
     suspend fun writeCsv(out: OutputStream, today: LocalDate = LocalDate.now()): Int = withContext(Dispatchers.IO) {
         val data = load()
         out.bufferedWriter().use { w ->
-            w.write('﻿'.toString()) // so Excel opens accents and currency symbols correctly
+            w.write("\uFEFF") // so Excel opens accents and currency symbols correctly
             w.write(csvRow(HEADER))
             data.forEach { e -> csvRows(e, today).forEach { w.write(csvRow(it)) } }
         }
