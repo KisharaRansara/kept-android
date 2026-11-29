@@ -373,6 +373,8 @@ fun SettingsContent(viewModel: HomeViewModel, mode: ThemeMode, dark: Boolean, on
                 })
             }
 
+            DataSettings(viewModel)
+
             SectionLabel("Storage", Modifier.padding(top = 20.dp))
             Group {
                 val n = finished
@@ -458,17 +460,17 @@ fun SettingsContent(viewModel: HomeViewModel, mode: ThemeMode, dark: Boolean, on
 }
 
 @Composable
-private fun Group(content: @Composable () -> Unit) {
+internal fun Group(content: @Composable () -> Unit) {
     Column(Modifier.clip(RoundedCornerShape(22.dp)).background(Kept.colors.surface)) { content() }
 }
 
 @Composable
-private fun Line() {
+internal fun Line() {
     Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(Kept.colors.line))
 }
 
 @Composable
-private fun ActionRow(icon: ImageVector, title: String, subtitle: String, action: String?, onClick: () -> Unit) {
+internal fun ActionRow(icon: ImageVector, title: String, subtitle: String, action: String?, onClick: () -> Unit) {
     val k = Kept.colors
     Row(
         Modifier.fillMaxWidth().keptClickable(pressed = 0.98f, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -488,7 +490,7 @@ private fun ActionRow(icon: ImageVector, title: String, subtitle: String, action
 }
 
 @Composable
-private fun SwitchRow(icon: ImageVector, title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(icon: ImageVector, title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val k = Kept.colors
     Row(
         Modifier

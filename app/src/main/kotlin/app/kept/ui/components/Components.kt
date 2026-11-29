@@ -1,5 +1,7 @@
 package app.kept.ui.components
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -181,7 +183,7 @@ fun KeptChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
     val shape = RoundedCornerShape(corner)
     Row(
         modifier
-            .defaultMinSize(minHeight = 40.dp)
+            .defaultMinSize(minHeight = 48.dp)
             .clip(shape)
             .background(bg)
             .then(if (selected) Modifier else Modifier.background(Color.Transparent))
@@ -216,6 +218,8 @@ fun GlassSnackbar(data: SnackbarData) {
     Row(
         Modifier
             .padding(horizontal = 16.dp)
+            // TalkBack reads the message as soon as it appears.
+            .semantics { liveRegion = LiveRegionMode.Polite }
             .clip(RoundedCornerShape(22.dp))
             .background(k.heroBackground.copy(alpha = 0.94f))
             .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),

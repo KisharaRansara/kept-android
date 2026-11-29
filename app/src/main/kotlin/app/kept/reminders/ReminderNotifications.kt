@@ -56,6 +56,16 @@ class ReminderNotifications(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(open)
             .setAutoCancel(true)
+            // On the lock screen: just "a deadline is coming", never what you bought.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                NotificationCompat.Builder(context, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_stat_kept)
+                    .setColor(0xFF0F6E56.toInt())
+                    .setContentTitle(if (r.kind == ReminderKind.RETURN) "A return window closes soon" else "A warranty ends soon")
+                    .setContentText("Unlock to see which receipt.")
+                    .build(),
+            )
         if (r.kind == ReminderKind.RETURN) {
             builder.addAction(0, "Keeping it", action(ReminderReceiver.ACTION_KEEP, r.id))
             builder.addAction(0, "Returned it", action(ReminderReceiver.ACTION_RETURNED, r.id))

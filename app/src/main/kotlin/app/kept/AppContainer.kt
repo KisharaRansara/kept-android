@@ -10,6 +10,9 @@ import app.kept.core.parser.model.Category
 import app.kept.data.ReceiptRepository
 import app.kept.data.db.KeptDatabase
 import app.kept.data.files.AttachmentStore
+import app.kept.data.backup.BackupManager
+import app.kept.data.export.Exporter
+import app.kept.security.AppLock
 import app.kept.data.settings.AppPrefs
 import app.kept.data.settings.ThemeSettings
 import app.kept.reminders.AlarmReminderScheduler
@@ -42,6 +45,10 @@ class AppContainer(context: Context) {
     val themeSettings: ThemeSettings by lazy { ThemeSettings(appContext) }
     val prefs: AppPrefs by lazy { AppPrefs(appContext) }
     val updater: Updater by lazy { Updater(appContext, prefs) }
+    val appLock: AppLock by lazy { AppLock(prefs) }
+    val backup: BackupManager by lazy { BackupManager(appContext) { database } }
+    val exporter: Exporter by lazy { Exporter(database, attachments) }
+
     /** Measured once: whether this phone gets the light effects unless the user says otherwise. */
     val lowEndDevice: Boolean by lazy { DevicePerformance.isLowEnd(appContext) }
 

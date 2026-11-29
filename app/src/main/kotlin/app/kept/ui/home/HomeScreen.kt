@@ -153,6 +153,8 @@ fun HomeScreen(
     onMessageShown: () -> Unit,
     deleteRequest: String? = null,
     onDeleteHandled: () -> Unit = {},
+    /** Scans and receipts not saved yet go to the check screen, not the detail screen. */
+    onReviewReceipt: (String) -> Unit = onOpenReceipt,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -224,7 +226,7 @@ fun HomeScreen(
         if (pages.isEmpty()) return@rememberLauncherForActivityResult
         scope.launch {
             runCatching { viewModel.createDraftFromScan(pages) }
-                .onSuccess(onOpenReceipt)
+                .onSuccess(onReviewReceipt)
                 .onFailure { snackbar.showSnackbar("Couldn't save the scan. Please try again.") }
         }
     }
@@ -308,7 +310,7 @@ fun HomeScreen(
                     val n = index++
                     Box(Modifier.animateItem().enterRise(n, intro)) {
                         SwipeToDelete(rowShape(i == 0, i == c.unfinished.lastIndex), onDelete = { viewModel.delete(r.id) }) {
-                            UnfinishedRow(r, first = i == 0, last = i == c.unfinished.lastIndex, onClick = { onOpenReceipt(r.id) },
+                            UnfinishedRow(r, first = i == 0, last = i == c.unfinished.lastIndex, onClick = { onReviewReceipt(r.id) },
                                 onDelete = { viewModel.delete(r.id) })
                         }
                     }
@@ -556,7 +558,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Mod
         decorationBox = { inner ->
             Row(
                 Modifier
-                    .height(52.dp)
+                    .heightIn(min = 52.dp)
                     .clip(CircleShape)
                     .background(k.surface)
                     .border(ring, if (focused) k.accent else k.line, CircleShape)
@@ -584,6 +586,12 @@ private fun FilterControl(selected: HomeFilter, counts: Triple<Int, Int, Int>, o
     val k = Kept.colors
     val options = listOf(HomeFilter.ALL to "All", HomeFilter.RETURNS to "Returns", HomeFilter.WARRANTIES to "Warranties")
     val countFor = mapOf(HomeFilter.ALL to counts.first, HomeFilter.RETURNS to counts.second, HomeFilter.WARRANTIES to counts.third)
+    // Three tabs share one row: with very large text, cap the size and drop the counts so the labels fit.
+    val density = LocalDensity.current
+    val showCounts = density.fontScale <= 1.15f
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.5f)),
+    ) {
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -597,7 +605,7 @@ private fun FilterControl(selected: HomeFilter, counts: Triple<Int, Int, Int>, o
             Modifier
                 .offset(x = x)
                 .width(segment)
-                .height(42.dp)
+                .height(48.dp)
                 .clip(CircleShape)
                 .background(if (k.dark) Color(0xFF2C3036) else Color.White),
         )
@@ -607,14 +615,15 @@ private fun FilterControl(selected: HomeFilter, counts: Triple<Int, Int, Int>, o
                 Row(
                     Modifier
                         .weight(1f)
-                        .height(42.dp)
+                        .height(48.dp)
                         .clip(CircleShape)
                         .keptClickable(pressed = 0.96f, role = Role.Tab) { onSelect(f) }
                         .semantics { this.selected = on },
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) k.ink else k.muted)
+                    Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) k.ink else k.muted, maxLines = 1, softWrap = false)
+                    if (showCounts) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         "${countFor[f]}",
@@ -625,9 +634,11 @@ private fun FilterControl(selected: HomeFilter, counts: Triple<Int, Int, Int>, o
                             .background(if (on) k.accentContainer else k.line)
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                     )
+                    }
                 }
             }
         }
+    }
     }
 }
 

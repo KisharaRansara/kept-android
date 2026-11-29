@@ -69,6 +69,9 @@ class AttachmentStore(private val context: Context) {
         dir(receiptId).deleteRecursively()
     }
 
+    /** Every receipt photo and PDF, gone (Delete everything). */
+    suspend fun deleteAll() = withContext(Dispatchers.IO) { root.deleteRecursively() }
+
     private fun dir(receiptId: String) = File(root, receiptId).apply { mkdirs() }
 
     private fun writeAtomically(receiptId: String, name: String, input: InputStream): String {

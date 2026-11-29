@@ -46,6 +46,9 @@ interface ItemDao {
     @Query("SELECT * FROM items WHERE receiptId = :receiptId")
     suspend fun forReceipt(receiptId: String): List<ItemEntity>
 
+    @Query("SELECT * FROM items WHERE receiptId = :receiptId")
+    fun observeForReceipt(receiptId: String): Flow<List<ItemEntity>>
+
     @Query("DELETE FROM items WHERE receiptId = :receiptId")
     suspend fun deleteForReceipt(receiptId: String)
 
@@ -122,6 +125,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE itemId = :itemId")
     suspend fun forItem(itemId: String): List<ReminderEntity>
 
+    @Query("SELECT * FROM reminders WHERE itemId IN (SELECT id FROM items WHERE receiptId = :receiptId) ORDER BY fireAt")
+    fun observeForReceipt(receiptId: String): Flow<List<ReminderEntity>>
+
     @Query(
         """
         SELECT rem.*, i.name AS itemName, i.receiptId AS receiptId, r.merchantName AS merchantName,
@@ -131,6 +137,9 @@ interface ReminderDao {
         """,
     )
     suspend fun details(id: String): ReminderDetails?
+
+    @Query("SELECT * FROM reminders")
+    suspend fun all(): List<ReminderEntity>
 
     /** What the alarm scheduler re-arms after boot, update or a clock change. */
     @Query("SELECT * FROM reminders WHERE status IN ('PENDING', 'HANDED_TO_OS', 'SNOOZED') ORDER BY fireAt")

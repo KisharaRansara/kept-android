@@ -24,7 +24,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.kept.AppContainer
+import app.kept.ui.detail.DetailScreen
+import app.kept.ui.detail.DetailViewModel
 import app.kept.ui.home.HomeScreen
+import androidx.compose.runtime.remember
 import app.kept.ui.home.HomeViewModel
 import app.kept.ui.review.ReviewScreen
 import app.kept.ui.review.ReviewViewModel
@@ -34,8 +37,21 @@ private const val SAVED_MESSAGE = "saved_message"
 private const val DELETE_RECEIPT = "delete_receipt"
 
 @Composable
-fun KeptNavHost(container: AppContainer, sharedReceiptId: MutableStateFlow<String?>) {
+fun KeptNavHost(
+    container: AppContainer,
+    sharedReceiptId: MutableStateFlow<String?>,
+    openReceiptId: MutableStateFlow<String?> = MutableStateFlow(null),
+) {
     val nav = rememberNavController()
+
+    // A reminder notification opens its receipt's detail screen.
+    val toOpen by openReceiptId.collectAsStateWithLifecycle()
+    LaunchedEffect(toOpen) {
+        toOpen?.let {
+            nav.navigate("receipt/$it") { launchSingleTop = true }
+            openReceiptId.value = null
+        }
+    }
 
     // A file shared into Kept goes straight to its review card.
     val shared by sharedReceiptId.collectAsStateWithLifecycle()
@@ -69,7 +85,8 @@ fun KeptNavHost(container: AppContainer, sharedReceiptId: MutableStateFlow<Strin
                 .collectAsStateWithLifecycle()
             HomeScreen(
                 viewModel = viewModel(factory = HomeViewModel.factory(container)),
-                onOpenReceipt = { id -> nav.navigate("review/$id") },
+                onOpenReceipt = { id -> nav.navigate("receipt/$id") },
+                onReviewReceipt = { id -> nav.navigate("review/$id") },
                 savedMessage = message,
                 onMessageShown = { entry.savedStateHandle[SAVED_MESSAGE] = null },
                 deleteRequest = deleteRequest,
@@ -90,8 +107,24 @@ fun KeptNavHost(container: AppContainer, sharedReceiptId: MutableStateFlow<Strin
                 onBack = { nav.popBackStack() },
                 // Home does the deleting, so its Undo message shows where the receipt was.
                 onDelete = {
-                    nav.previousBackStackEntry?.savedStateHandle?.set(DELETE_RECEIPT, receiptId)
-                    nav.popBackStack()
+                    nav.getBackStackEntry("home").savedStateHandle[DELETE_RECEIPT] = receiptId
+                    nav.popBackStack("home", inclusive = false)
+                },
+            )
+        }
+        composable(
+            route = "receipt/{receiptId}",
+            arguments = listOf(navArgument("receiptId") { type = NavType.StringType }),
+        ) { entry ->
+            val receiptId = requireNotNull(entry.arguments?.getString("receiptId"))
+            DetailScreen(
+                viewModel = viewModel(key = "detail-$receiptId", factory = DetailViewModel.factory(container, receiptId)),
+                notificationsOn = remember { container.reminderNotifications.canPost() },
+                onBack = { nav.popBackStack() },
+                onEdit = { nav.navigate("review/$receiptId") },
+                onDelete = {
+                    nav.getBackStackEntry("home").savedStateHandle[DELETE_RECEIPT] = receiptId
+                    nav.popBackStack("home", inclusive = false)
                 },
             )
         }

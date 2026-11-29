@@ -4,7 +4,7 @@ The public page for people installing Kept is the [README](../README.md). This i
 
 Current version: **0.2.1** (see [CHANGELOG.md](../CHANGELOG.md)). The app scans, reads, checks and saves
 receipts, reminds you before return windows close and warranties end, deletes receipts with Undo, and
-updates itself. Export and backup come next.
+updates itself, backs up to an encrypted file, and exports to CSV and PDF.
 
 ## Open it
 
@@ -149,7 +149,7 @@ The test fails below 90%, which is the roadmap's gate for the extraction phase.
 - [x] Redesign: theme, icon, Home, review card, motion (0.2.0).
 - [x] "Keeping it" / "Returned it" with undo (from the Next up card; notification actions come with reminders).
 - [ ] Item detail screen (tapping a Home row currently reopens the review card for editing).
-- [ ] Export (ZIP / CSV / PDF), encrypted `.keptbackup`, delete-everything.
+- [x] Export (CSV / PDF), encrypted `.keptbackup`, delete-everything, App Lock.
 - [ ] App Lock (BiometricPrompt), vault encryption (SQLCipher), secure window flag.
 - [ ] Gemini Nano tier via the ML Kit Prompt API on supported phones, checked by the rules parser.
 - [x] App icon (adaptive, with a themed-icon layer: `res/drawable/ic_launcher_*.xml`).

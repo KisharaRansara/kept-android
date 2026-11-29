@@ -6,7 +6,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import android.view.WindowManager
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import app.kept.ui.LockScreen
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -24,11 +29,14 @@ import app.kept.ui.theme.KeptTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     /** A receipt created from the share sheet, waiting for the UI to open its review card. */
     private val sharedReceiptId = MutableStateFlow<String?>(null)
+    /** A saved receipt to open (from a reminder notification). */
+    private val openReceiptId = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as KeptApplication).container
@@ -47,9 +55,22 @@ class MainActivity : ComponentActivity() {
             }
             val reduce by container.prefs.reduceEffects.collectAsStateWithLifecycle()
             val effects = if (reduce ?: container.lowEndDevice) KeptEffects.Lite else KeptEffects.Full
+            // App Lock: while on, the window is secure (hidden in recent apps and screenshots).
+            val lockOn by container.appLock.enabled.collectAsStateWithLifecycle()
+            val locked by container.appLock.locked.collectAsStateWithLifecycle()
+            DisposableEffect(lockOn) {
+                if (lockOn) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                onDispose {}
+            }
+            LaunchedEffect(locked && lockOn) {
+                if (locked && lockOn) container.appLock.authenticate(this@MainActivity) {}
+            }
             KeptTheme(dark = dark) {
                 CompositionLocalProvider(LocalKeptEffects provides effects) {
-                    KeptNavHost(container = container, sharedReceiptId = sharedReceiptId)
+                    Box {
+                        KeptNavHost(container = container, sharedReceiptId = sharedReceiptId, openReceiptId = openReceiptId)
+                        if (locked && lockOn) LockScreen(onUnlock = { container.appLock.authenticate(this@MainActivity) {} })
+                    }
                 }
             }
         }
@@ -63,6 +84,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         isInForeground = true
+        (application as KeptApplication).container.appLock.onForeground()
     }
 
     override fun onResume() {
@@ -73,12 +95,13 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         isInForeground = false
+        (application as KeptApplication).container.appLock.onBackground()
         // Leaving the app is the least disruptive moment to install a waiting update.
         (application as KeptApplication).container.updater.installIfQuietlyPossible()
     }
 
     private fun handleIntent(intent: Intent?) {
-        intent?.getStringExtra(EXTRA_OPEN_RECEIPT)?.let { sharedReceiptId.value = it; return }
+        intent?.getStringExtra(EXTRA_OPEN_RECEIPT)?.let { openReceiptId.value = it; return }
         if (intent?.getBooleanExtra(EXTRA_INSTALL_UPDATE, false) == true) {
             (application as KeptApplication).container.updater.install()
             return

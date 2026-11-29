@@ -20,6 +20,7 @@ import app.kept.data.db.ReminderStatus
 import app.kept.data.files.AttachmentStore
 import app.kept.data.files.StoredFile
 import app.kept.reminders.ReminderScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -241,6 +242,16 @@ class ReceiptRepository(
     /** Erases every trashed receipt for good: rows, photos, search entry. Run at start and daily. */
     suspend fun purgeTrash() {
         db.receiptDao().idsWithStatus(ReceiptStatus.TRASHED).forEach { delete(it) }
+    }
+
+    /**
+     * Settings › Delete everything: every receipt, photo, reminder and search entry, for good. No undo.
+     * Settings like dark mode are kept.
+     */
+    suspend fun deleteEverything() {
+        scheduler.cancel(db.reminderDao().all())
+        withContext(Dispatchers.IO) { db.clearAllTables() }
+        files.deleteAll()
     }
 
     /** Erases these receipts for good, but only if they're still trashed (not restored by Undo). */

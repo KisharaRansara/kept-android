@@ -4,4 +4,12 @@
     <style name="Theme.Kept" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/kept_background</item>
     </style>
+
+    <!-- Launch screen: the Kept icon on its green tile, over the app's own background colour. -->
+    <style name="Theme.Kept.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/kept_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.Kept</item>
+    </style>
 </resources>

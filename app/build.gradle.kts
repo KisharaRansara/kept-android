@@ -18,8 +18,8 @@ android {
         targetSdk = 36
         // CI passes its run number (-PbuildNumber=N), which only grows, so every published build
         // is newer than the last; that's also how the in-app updater compares builds.
-        versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 4
-        versionName = "0.2.2"
+        versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 5
+        versionName = "0.2.3"
         // The public repo whose releases the in-app updater reads.
         buildConfigField("String", "UPDATE_REPO", "\"kish523/kept-android\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -118,6 +118,9 @@ dependencies {
 
     implementation(libs.haze)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.fragment)
+    implementation(libs.androidx.core.splashscreen)
 
     implementation(libs.mlkit.document.scanner)
     implementation(libs.mlkit.text.recognition)

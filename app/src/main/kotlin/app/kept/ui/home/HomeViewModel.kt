@@ -182,6 +182,37 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         )
     }
 
+    // ---- your data: backup, restore, export, App Lock, delete everything
+
+    private val resolver get() = container.appContext.contentResolver
+
+    /** Writes an encrypted backup to [uri]. Returns how many receipts it holds. */
+    suspend fun backup(uri: android.net.Uri, password: CharArray): Result<Int> = runCatching {
+        val out = resolver.openOutputStream(uri, "wt") ?: error("Couldn't open that file.")
+        container.backup.export(out, password)
+    }.also { password.fill(' ') }
+
+    /** Decrypts and checks a backup without touching current data. */
+    suspend fun stageRestore(uri: android.net.Uri, password: CharArray): Result<app.kept.data.backup.BackupManager.Summary> = runCatching {
+        val input = resolver.openInputStream(uri) ?: error("Couldn't open that file.")
+        input.use { container.backup.stage(it, password) }
+    }.also { password.fill(' ') }
+
+    suspend fun applyRestore() = container.backup.applyStaged()
+    fun cancelRestore() { container.backup.discardStaged() }
+
+    suspend fun exportCsv(uri: android.net.Uri): Result<Int> = runCatching {
+        container.exporter.writeCsv(resolver.openOutputStream(uri, "wt") ?: error("Couldn't open that file."))
+    }
+
+    suspend fun exportPdf(uri: android.net.Uri): Result<Int> = runCatching {
+        container.exporter.writePdf(resolver.openOutputStream(uri, "wt") ?: error("Couldn't open that file."))
+    }
+
+    val appLock get() = container.appLock
+
+    suspend fun deleteEverything() = container.repository.deleteEverything()
+
     // ---- updates and notifications, for Settings and the update card
 
     val reduceEffects: StateFlow<Boolean?> = container.prefs.reduceEffects

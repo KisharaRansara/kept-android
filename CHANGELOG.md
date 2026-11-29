@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.3: your receipts, your way
+
+**A proper receipt screen**
+- Tap any receipt on Home to see all of it: the photo (pinch or double-tap to zoom), what you paid,
+  the return window and warranty, and the reminders coming up.
+- Mark **Keeping it** or **Returned it** right there, with Undo. Use the pencil to edit details.
+
+**Back up and move phones**
+- **Settings › Your data › Back up receipts** saves everything, receipts and photos, into one file locked
+  with a password you choose. Keep it on your phone, a USB stick, or any cloud drive you like.
+- **Restore from a backup** brings it back on this phone or a new one. Kept never uploads it anywhere, and
+  without the password nobody can open it. Not even us.
+
+**Export**
+- **Export as a spreadsheet** (CSV) for Excel, Google Sheets or Numbers: one row per item, with
+  prices, dates and deadlines.
+- **Export as a PDF** gives a printable summary plus one page per receipt with its photo. Handy for
+  insurance claims and taxes.
+
+**Privacy**
+- **App Lock**: open Kept with your fingerprint, face or screen lock. While it's on, Kept is hidden
+  in the recent apps screen and can't be screenshotted.
+- Reminders on the lock screen no longer show which receipt they're about until you unlock.
+- **Delete everything** erases every receipt, photo and reminder in one go.
+
+**Easier to use**
+- Bigger tap targets, screen readers announce messages as they appear, and Home stays tidy at the
+  largest text sizes.
+- A clean launch screen instead of a blank flash.
+
 ## 0.2.2: smoother on every phone
 
 **Faster**

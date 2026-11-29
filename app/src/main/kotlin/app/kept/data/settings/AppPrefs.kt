@@ -26,6 +26,14 @@ class AppPrefs(context: Context) {
         _reduceEffects.value = on
     }
 
+    private val _appLock = MutableStateFlow(prefs.getBoolean(APP_LOCK, false))
+    val appLock: StateFlow<Boolean> = _appLock.asStateFlow()
+
+    fun setAppLock(on: Boolean) {
+        prefs.edit().putBoolean(APP_LOCK, on).apply()
+        _appLock.value = on
+    }
+
     var lastUpdateCheckMillis: Long
         get() = prefs.getLong(LAST_CHECK, 0L)
         set(v) = prefs.edit().putLong(LAST_CHECK, v).apply()
@@ -51,6 +59,7 @@ class AppPrefs(context: Context) {
 
     private companion object {
         const val REDUCE_EFFECTS = "reduce_effects"
+        const val APP_LOCK = "app_lock"
         const val PROMPTED_BUILD = "prompted_update_build"
         const val INSTALL_AFTER_PERMISSION = "install_after_permission"
         const val AUTO_UPDATE = "auto_update"

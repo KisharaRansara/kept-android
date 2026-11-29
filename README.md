@@ -33,8 +33,9 @@ and reminds you in time. Your receipts never leave your phone.</p>
    **Remind me tomorrow**.
 
 Home always shows what's next: a countdown for the most urgent deadline, then everything else
-sorted by date. Search by store, item or serial number. Swipe a receipt away when you're done with
-it (with Undo). Light and dark mode included.
+sorted by date. Tap a receipt to see its photo, deadlines and upcoming reminders. Search by store,
+item or serial number. Swipe a receipt away when you're done with it (with Undo). Export everything
+to a spreadsheet or a printable PDF. Light and dark mode included.
 
 ## Your receipts stay on your phone
 
@@ -44,8 +45,10 @@ that stays yours.
 - **No account.** Nothing to sign up for. No email, no password, no profile.
 - **No servers.** Kept has no backend, so there is nowhere for your receipts to be sent.
 - **Read on your phone.** Photos are read on the device. The image and its text are never uploaded.
-- **No cloud copy.** Kept opts out of Android's Google Drive backup. Moving to a new phone with
-  Android's phone-to-phone transfer still brings your receipts along.
+- **No cloud copy.** Kept opts out of Android's Google Drive backup. Back up yourself instead: one
+  file, encrypted with a password only you know (AES-256), saved wherever you choose.
+- **App Lock.** Optionally require your fingerprint, face or screen lock to open Kept. Reminders on
+  the lock screen never say which receipt they're about.
 - **Card numbers masked.** If a full card number is printed on a receipt, Kept masks it the moment
   it's read and keeps only the last four digits.
 - **Free, with no ads, and no analytics or trackers of our own.** Kept doesn't make money from you
@@ -107,9 +110,11 @@ purchases, and no data to sell.
 
 **Is Kept on the Play Store?** Not yet. Install it from this page for now.
 
-**What if I lose my phone?** Your receipts are only on your phone, so they'd go with it. That's the
-price of keeping them out of the cloud. A backup file you keep yourself (encrypted) is planned.
-Moving to a new phone with Android's phone-to-phone transfer keeps everything.
+**What if I lose my phone?** Your receipts are only on your phone, so make a backup now and then:
+**Settings › Your data › Back up receipts** saves one encrypted file, wherever you like (a cloud
+drive, a USB stick, your computer). On a new phone, install Kept and tap **Restore from a backup**.
+Without your password nobody can open the file, so keep the password somewhere safe: it can't be
+recovered.
 
 **Does it work offline?** Yes. Everything works without a connection, except checking for updates.
 

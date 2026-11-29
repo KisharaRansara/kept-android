@@ -19,6 +19,10 @@ import app.kept.data.db.ItemEntity
 import app.kept.data.db.ReceiptEntity
 import app.kept.data.db.ReceiptStatus
 import app.kept.ui.home.HomeScreen
+import app.kept.ui.detail.DetailScreen
+import app.kept.ui.detail.DetailViewModel
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import app.kept.ui.home.SettingsContent
 import app.kept.ui.home.WhatsNewContent
 import app.kept.data.settings.ThemeMode
@@ -67,7 +71,7 @@ class ScreenshotTest {
             ReceiptEntity(id = id, merchantName = merchant, purchaseDate = bought, category = cat, currency = "USD", source = CaptureSource.CAMERA, status = ReceiptStatus.ACTIVE)
         val data = listOf(
             receipt("hp", "Northline Electronics", today.minusDays(26), Category.ELECTRONICS) to
-                ItemEntity(receiptId = "hp", name = "Noise-cancelling headphones", returnBy = today.plusDays(4), warrantyEnds = today.plusMonths(11)),
+                ItemEntity(receiptId = "hp", name = "Noise-cancelling headphones", totalPriceMinor = 34900, serialNumber = "NL-7731-QX", returnBy = today.plusDays(4), warrantyEnds = today.plusMonths(11)),
             receipt("jk", "Fieldwork Outfitters", today.minusDays(23), Category.CLOTHING) to
                 ItemEntity(receiptId = "jk", name = "Waxed field jacket", returnBy = today.plusDays(7)),
             receipt("do", "Harbor & Home", today.minusDays(15), Category.HOME) to
@@ -144,6 +148,35 @@ class ScreenshotTest {
         }
         settle()
         save(name)
+    }
+
+    /** Android's largest text size. Checks nothing important is cut off. */
+    @Test fun home_large_text() {
+        enabled()
+        seedHome()
+        val vm = HomeViewModel(app.container)
+        compose.setContent {
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale = 2f)) {
+                KeptTheme(dark = false) { HomeScreen(vm, onOpenReceipt = {}, savedMessage = null, onMessageShown = {}) }
+            }
+        }
+        settle()
+        save("home_large_text")
+    }
+
+    @Test fun detail_light() = detail(false)
+    @Test fun detail_dark() = detail(true)
+
+    private fun detail(dark: Boolean) {
+        enabled()
+        seedHome()
+        val vm = DetailViewModel(app.container, "hp")
+        compose.setContent {
+            KeptTheme(dark = dark) { DetailScreen(vm, notificationsOn = true, onBack = {}, onEdit = {}, onDelete = {}) }
+        }
+        settle()
+        save(if (dark) "detail_dark" else "detail_light")
     }
 
     @Test fun review_needs_check() = review(false, "faded_hardware", Locale("en", "LK"), "review_needs_check")
