@@ -130,7 +130,8 @@ class BackupManager(
     private fun currentDbVersion(): Int = database().openHelper.readableDatabase.version
 
     companion object {
-        const val FORMAT = 1
+        /** 2 (0.2.4): receipts can be typed in by hand. Older versions can't read those, so they ask to update. */
+        const val FORMAT = 2
         const val EXTENSION = "keptbackup"
         private const val MANIFEST = "manifest.json"
         private const val DB_ENTRY = "database/kept.db"

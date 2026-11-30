@@ -19,7 +19,7 @@ android {
         // CI passes its run number (-PbuildNumber=N), which only grows, so every published build
         // is newer than the last; that's also how the in-app updater compares builds.
         versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 5
-        versionName = "0.2.3"
+        versionName = "0.2.4"
         // The public repo whose releases the in-app updater reads.
         buildConfigField("String", "UPDATE_REPO", "\"kish523/kept-android\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

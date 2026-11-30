@@ -20,7 +20,8 @@ import java.util.UUID
 
 /** TRASHED: deleted with Undo still possible; removed for good when the Undo message goes, or on next start. */
 enum class ReceiptStatus { DRAFT, NEEDS_REVIEW, ACTIVE, ARCHIVED, TRASHED }
-enum class CaptureSource { CAMERA, PHOTOS, PDF, SHARE_SHEET }
+/** Stored by name. MANUAL: typed in without a photo (added in 0.2.4; backups that may hold it use format 2). */
+enum class CaptureSource { CAMERA, PHOTOS, PDF, SHARE_SHEET, MANUAL }
 enum class ItemState { KEPT, RETURNING, RETURNED, CLAIMED }
 enum class AttachmentKind { PAGE_IMAGE, ORIGINAL_PDF }
 enum class ExtractionTier { RULES, ON_DEVICE_MODEL, CLOUD }

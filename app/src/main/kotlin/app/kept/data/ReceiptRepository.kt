@@ -84,6 +84,22 @@ class ReceiptRepository(
         return receipt.id
     }
 
+    /**
+     * A receipt typed in by hand, with no photo. Nothing exists until this runs, so a form the user
+     * walks away from leaves nothing behind. Returns the new id and its reminders.
+     */
+    suspend fun createManual(r: ReviewedReceipt, now: LocalDateTime = LocalDateTime.now()): Pair<String, List<ReminderEntity>> {
+        // NEEDS_REVIEW, not DRAFT: if saving fails halfway it shows as "Tap to check and save", never "Reading…".
+        val receipt = ReceiptEntity(source = CaptureSource.MANUAL, status = ReceiptStatus.NEEDS_REVIEW)
+        db.receiptDao().insert(receipt)
+        return try {
+            receipt.id to saveReviewed(receipt.id, r, now)
+        } catch (e: Throwable) {
+            withContext(NonCancellable) { db.receiptDao().delete(receipt.id) }
+            throw e
+        }
+    }
+
     /** Pre-fills the draft with what the parser read; the user confirms on the review card. */
     suspend fun applyExtraction(receiptId: String, parsed: ParsedReceipt) {
         val receipt = db.receiptDao().get(receiptId) ?: return

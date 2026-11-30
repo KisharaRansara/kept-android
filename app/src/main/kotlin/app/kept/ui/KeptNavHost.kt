@@ -87,10 +87,22 @@ fun KeptNavHost(
                 viewModel = viewModel(factory = HomeViewModel.factory(container)),
                 onOpenReceipt = { id -> nav.navigate("receipt/$id") },
                 onReviewReceipt = { id -> nav.navigate("review/$id") },
+                onAddManually = { nav.navigate("new") },
                 savedMessage = message,
                 onMessageShown = { entry.savedStateHandle[SAVED_MESSAGE] = null },
                 deleteRequest = deleteRequest,
                 onDeleteHandled = { entry.savedStateHandle[DELETE_RECEIPT] = null },
+            )
+        }
+        // A receipt typed in by hand: the review form, empty. Nothing is stored until Save.
+        composable("new") {
+            ReviewScreen(
+                viewModel = viewModel(key = "new", factory = ReviewViewModel.factory(container, null)),
+                onSaved = { message ->
+                    nav.previousBackStackEntry?.savedStateHandle?.set(SAVED_MESSAGE, message)
+                    nav.popBackStack()
+                },
+                onBack = { nav.popBackStack() },
             )
         }
         composable(

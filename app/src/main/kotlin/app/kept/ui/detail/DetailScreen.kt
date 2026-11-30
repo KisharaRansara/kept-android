@@ -3,6 +3,7 @@
 package app.kept.ui.detail
 
 import android.graphics.Bitmap
+import app.kept.data.db.CaptureSource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -121,7 +122,10 @@ fun DetailScreen(
                 .padding(top = top + 76.dp, bottom = bottom + 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Photos(pages, onOpen = { zoomPage = it }, modifier = Modifier.enterRise(0, baseMs = 0))
+            // Receipts typed in by hand have no photo to show.
+            if (pages.isNotEmpty() || (r != null && r.source != CaptureSource.MANUAL)) {
+                Photos(pages, onOpen = { zoomPage = it }, modifier = Modifier.enterRise(0, baseMs = 0))
+            }
             if (r != null) {
                 Summary(state, today, Modifier.enterRise(1, baseMs = 0, stepMs = 70))
                 ReturnCard(state, today, viewModel, Modifier.enterRise(2, baseMs = 0, stepMs = 70))

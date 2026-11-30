@@ -24,7 +24,8 @@ and reminds you in time. Your receipts never leave your phone.</p>
 ## How it works
 
 1. **Scan.** Tap **Scan receipt** and point your camera at it; the edges are found for you. You can
-   also share a photo or a PDF to Kept, such as an order confirmation email.
+   also share a photo or a PDF to Kept, such as an order confirmation email, or tap the pencil to
+   type a receipt in by hand.
 2. **Check.** Kept reads the store, date, total and items, right on your phone. Anything it isn't
    sure about is highlighted so you can fix it in a tap. It works out the return window from the
    receipt, the store's policy or your pick, and the warranty from what came with it.

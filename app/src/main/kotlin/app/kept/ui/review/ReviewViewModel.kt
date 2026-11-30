@@ -19,6 +19,7 @@ import app.kept.data.ReviewedItem
 import app.kept.data.ReviewedReceipt
 import app.kept.data.SnapshotItem
 import app.kept.data.db.AttachmentKind
+import app.kept.data.db.CaptureSource
 import app.kept.data.db.ExtractionStatus
 import app.kept.data.db.ItemEntity
 import app.kept.data.db.ReceiptEntity
@@ -49,12 +50,16 @@ data class ReviewForm(
     val serialNumber: String = "",
     val orderNumber: String = "",
     val paymentLabel: String? = null,
+    /** What was bought, when there's one item (or none read): the name shown on Home. */
+    val itemName: String = "",
 )
 
 data class ReviewUiState(
     val reading: Boolean = true,
     /** Re-opening a saved receipt (title "Receipt" instead of "Check receipt"). */
     val editing: Boolean = false,
+    /** Typed in by hand: no photo, nothing saved until Save. */
+    val isNew: Boolean = false,
     val readFailed: Boolean = false,
     val form: ReviewForm = ReviewForm(),
     /** Fields to show in amber with "Check". Cleared one by one as the user edits them. */
@@ -69,9 +74,10 @@ data class ReviewUiState(
     val canSave: Boolean get() = !reading && !saving && form.merchant.isNotBlank() && form.purchaseDate != null
 }
 
+/** [receiptId] null: a new receipt typed in by hand. */
 class ReviewViewModel(
     private val container: AppContainer,
-    private val receiptId: String,
+    private val receiptId: String?,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ReviewUiState())
     val state: StateFlow<ReviewUiState> = _state
@@ -82,14 +88,18 @@ class ReviewViewModel(
     private var snapshot: ExtractionSnapshot? = null
 
     init {
-        viewModelScope.launch {
-            loadPreview()
+        if (receiptId == null) {
+            val form = ReviewForm(purchaseDate = LocalDate.now(), currency = defaultCurrency())
+            _state.value = ReviewUiState(reading = false, isNew = true, form = withComputedDeadlines(form, null))
+        } else viewModelScope.launch {
+            loadPreview(receiptId)
             // Wait until reading has finished (or the receipt was already saved), then build the form once.
             val (receipt, extraction) = combine(
                 db.receiptDao().observe(receiptId),
                 db.extractionDao().observeLatest(receiptId),
             ) { r, e -> r to e }.first { (r, e) ->
-                r != null && (r.status == ReceiptStatus.ACTIVE || e?.status == ExtractionStatus.DONE || e?.status == ExtractionStatus.FAILED)
+                r != null && (r.status == ReceiptStatus.ACTIVE || r.source == CaptureSource.MANUAL ||
+                    e?.status == ExtractionStatus.DONE || e?.status == ExtractionStatus.FAILED)
             }
             val snapshot = extraction?.fieldsJson?.let { runCatching { ExtractionJson.decode(it) }.getOrNull() }
             val items = db.itemDao().forReceipt(receiptId)
@@ -106,7 +116,7 @@ class ReviewViewModel(
         }
     }
 
-    private suspend fun loadPreview() {
+    private suspend fun loadPreview(receiptId: String) {
         val first = db.attachmentDao().forReceipt(receiptId).firstOrNull { it.kind == AttachmentKind.PAGE_IMAGE } ?: return
         val bitmap = withContext(Dispatchers.IO) {
             val file = container.attachments.resolve(first.relativePath)
@@ -124,17 +134,19 @@ class ReviewViewModel(
         val date = r.purchaseDate
         val category = r.category ?: snap?.category
         val currency = r.currency ?: "USD"
+        val itemList = if (saved.isNotEmpty()) {
+            saved.map { SnapshotItem(it.name, it.quantity, it.totalPriceMinor ?: 0, it.unitPriceMinor) }
+        } else {
+            snap?.items.orEmpty()
+        }
         val base = ReviewForm(
             merchant = r.merchantName.orEmpty(),
             purchaseDate = date,
             total = r.totalMinor?.let { Money(it, currency).toDecimal().toPlainString() }.orEmpty(),
             currency = currency,
             category = category,
-            items = if (saved.isNotEmpty()) {
-                saved.map { SnapshotItem(it.name, it.quantity, it.totalPriceMinor ?: 0, it.unitPriceMinor) }
-            } else {
-                snap?.items.orEmpty()
-            },
+            items = itemList,
+            itemName = itemList.singleOrNull()?.name.orEmpty(),
             serialNumber = saved.firstNotNullOfOrNull { it.serialNumber } ?: snap?.serials?.firstOrNull().orEmpty(),
             orderNumber = r.orderNumber.orEmpty(),
             paymentLabel = r.paymentLabel,
@@ -184,6 +196,7 @@ class ReviewViewModel(
     fun onCurrency(v: String) = edit("currency") { it.copy(currency = v.uppercase().take(3)) }
     fun onCategory(v: Category) = edit("category") { withComputedDeadlines(it.copy(category = v)) }
     fun onSerial(v: String) = edit("serial") { it.copy(serialNumber = v) }
+    fun onItemName(v: String) = edit("item") { it.copy(itemName = v) }
 
     fun onReturnDays(days: Int) = edit("returnHint") { f ->
         val d = f.purchaseDate ?: LocalDate.now()
@@ -220,7 +233,13 @@ class ReviewViewModel(
             warrantyEnds = war?.date,
             warrantyNote = war?.note,
             lifetimeWarranty = f.warrantyDeadline is Deadline.Lifetime,
-            items = f.items.map { ReviewedItem(it.name, it.quantity, it.totalMinor, it.unitMinor) },
+            items = if (f.items.size > 1) {
+                f.items.map { ReviewedItem(it.name, it.quantity, it.totalMinor, it.unitMinor) }
+            } else {
+                // One thing bought: the name the user sees (or typed), keeping any price that was read.
+                val one = f.items.singleOrNull()
+                listOf(ReviewedItem(f.itemName.trim().ifBlank { f.merchant.trim() }, one?.quantity ?: 1, one?.totalMinor?.takeIf { it > 0 } ?: totalMinor, one?.unitMinor))
+            },
             serialNumber = f.serialNumber.ifBlank { null },
             orderNumber = f.orderNumber.ifBlank { null },
             paymentLabel = f.paymentLabel,
@@ -228,7 +247,10 @@ class ReviewViewModel(
         )
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            runCatching { container.repository.saveReviewed(receiptId, reviewed) }
+            runCatching {
+                if (receiptId == null) container.repository.createManual(reviewed).second
+                else container.repository.saveReviewed(receiptId, reviewed)
+            }
                 .onSuccess { reminders ->
                     _state.update { it.copy(saved = true) }
                     kotlinx.coroutines.delay(650)
@@ -252,10 +274,14 @@ class ReviewViewModel(
     }
 
     companion object {
-        fun factory(container: AppContainer, receiptId: String) =
+        fun factory(container: AppContainer, receiptId: String?) =
             viewModelFactory { initializer { ReviewViewModel(container, receiptId) } }
     }
 }
+
+/** The phone's currency (LKR in Sri Lanka, EUR in Germany), or USD if Android doesn't know it. */
+private fun defaultCurrency(): String =
+    runCatching { java.util.Currency.getInstance(java.util.Locale.getDefault()).currencyCode }.getOrNull() ?: "USD"
 
 private fun String.toBigDecimalOrNull(): BigDecimal? = runCatching { BigDecimal(this) }.getOrNull()
 

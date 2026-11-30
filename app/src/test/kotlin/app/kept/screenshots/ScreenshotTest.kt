@@ -197,6 +197,17 @@ class ScreenshotTest {
         save("lock_screen")
     }
 
+    @Test fun new_receipt() {
+        enabled()
+        val vm = ReviewViewModel(app.container, null)
+        vm.onMerchant("Lumen")
+        vm.onItemName("Desk lamp")
+        vm.onTotal("45.90")
+        compose.setContent { KeptTheme(dark = false) { ReviewScreen(vm, onSaved = {}, onBack = {}) } }
+        settle()
+        save("new_receipt")
+    }
+
     @Test fun review_needs_check() = review(false, "faded_hardware", Locale("en", "LK"), "review_needs_check")
 
     private fun home(dark: Boolean, effects: KeptEffects = KeptEffects.Full, name: String? = null) {

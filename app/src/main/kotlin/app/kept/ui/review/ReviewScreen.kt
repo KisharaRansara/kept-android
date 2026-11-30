@@ -155,7 +155,8 @@ fun ReviewScreen(viewModel: ReviewViewModel, onSaved: (String) -> Unit, onBack: 
                 .padding(horizontal = 20.dp)
                 .padding(top = top + 72.dp, bottom = bottom + 124.dp),
         ) {
-            PhotoCard(state.preview, reading = state.reading)
+            // Receipts typed in by hand have no photo: the form starts right at the top.
+            if (state.reading || state.preview != null) PhotoCard(state.preview, reading = state.reading)
 
             if (state.reading) {
                 Row(Modifier.padding(top = 20.dp, start = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -167,7 +168,7 @@ fun ReviewScreen(viewModel: ReviewViewModel, onSaved: (String) -> Unit, onBack: 
                 return@Column
             }
 
-            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.padding(top = if (state.preview != null) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (state.readFailed) {
                     Notice("Couldn't read this receipt. It's saved, so fill in the details below.", Modifier.enterRise(0, baseMs = 0))
                 }
@@ -181,6 +182,16 @@ fun ReviewScreen(viewModel: ReviewViewModel, onSaved: (String) -> Unit, onBack: 
                         note = "Check this. The store name was hard to read.",
                         modifier = Modifier.bringIntoViewRequester(requesters.getValue("merchant")),
                     )
+                    if (form.items.size <= 1) {
+                        Divider()
+                        KeptField(
+                            label = "What did you buy?",
+                            value = form.itemName,
+                            onValueChange = viewModel::onItemName,
+                            check = false,
+                            placeholder = "For example: headphones",
+                        )
+                    }
                     Divider()
                     DateRow(
                         date = form.purchaseDate,
@@ -265,7 +276,11 @@ fun ReviewScreen(viewModel: ReviewViewModel, onSaved: (String) -> Unit, onBack: 
         ) {
             IconButton(onClick = onBack) { Icon(KeptIcons.Back, contentDescription = "Back", tint = k.ink) }
             Text(
-                if (state.editing) "Receipt" else "Check receipt",
+                when {
+                    state.isNew -> "New receipt"
+                    state.editing -> "Receipt"
+                    else -> "Check receipt"
+                },
                 style = MaterialTheme.typography.titleMedium,
                 color = k.ink,
                 modifier = Modifier.weight(1f),
@@ -288,7 +303,7 @@ fun ReviewScreen(viewModel: ReviewViewModel, onSaved: (String) -> Unit, onBack: 
                     Text("${toCheck.size} to check", style = MaterialTheme.typography.labelMedium, color = k.check)
                 }
             }
-            if (!state.reading) {
+            if (!state.reading && !state.isNew) {
                 IconButton(onClick = { confirmDelete = true }) {
                     Icon(KeptIcons.Trash, contentDescription = "Delete receipt", tint = k.muted)
                 }

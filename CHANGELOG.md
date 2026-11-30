@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.4: add receipts without scanning
+
+**Add a receipt by hand**
+- Tap the **pencil** next to **Scan receipt** to type one in: the store, what you bought, the date
+  and the total. Handy for online orders, gifts, or a receipt that's already in the bin.
+- Kept works out the return window and warranty just like for a scanned receipt, and reminds you
+  the same way.
+- Nothing is saved until you tap **Save receipt**, so changing your mind leaves nothing behind.
+- When you check a scanned receipt with one item, you can now rename it under **What did you buy?**
+
 ## 0.2.3: your receipts, your way
 
 **A proper receipt screen**

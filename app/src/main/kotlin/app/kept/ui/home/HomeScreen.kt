@@ -155,6 +155,8 @@ fun HomeScreen(
     onDeleteHandled: () -> Unit = {},
     /** Scans and receipts not saved yet go to the check screen, not the detail screen. */
     onReviewReceipt: (String) -> Unit = onOpenReceipt,
+    /** Add a receipt by typing it in, without the scanner. */
+    onAddManually: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -237,7 +239,7 @@ fun HomeScreen(
             scanner.getStartScanIntent(activity)
                 .addOnSuccessListener { sender -> scanLauncher.launch(IntentSenderRequest.Builder(sender).build()) }
                 .addOnFailureListener {
-                    scope.launch { snackbar.showSnackbar("The scanner isn't available. Update Google Play services and try again.") }
+                    scope.launch { snackbar.showSnackbar("The scanner isn't available. Update Google Play services, or tap the pencil to add the receipt by hand.") }
                 }
         }
     }
@@ -300,7 +302,7 @@ fun HomeScreen(
                     )
                 }
             } else {
-                item(key = "empty") { EmptyState(onScan = startScan, modifier = Modifier.enterRise(1, intro)) }
+                item(key = "empty") { EmptyState(onScan = startScan, onAddManually = onAddManually, modifier = Modifier.enterRise(1, intro)) }
             }
 
             var index = 3
@@ -377,7 +379,14 @@ fun HomeScreen(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + 100.dp),
         ) { GlassSnackbar(it) }
 
-        ScanButton(onClick = startScan, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + 24.dp))
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ScanButton(onClick = startScan)
+            AddManuallyButton(onClick = onAddManually)
+        }
     }
 
     if (showSettings) {
@@ -764,7 +773,7 @@ private fun UnfinishedRow(receipt: ReceiptEntity, first: Boolean, last: Boolean,
 }
 
 @Composable
-private fun EmptyState(onScan: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyState(onScan: () -> Unit, onAddManually: () -> Unit, modifier: Modifier = Modifier) {
     val k = Kept.colors
     Column(
         modifier
@@ -801,6 +810,45 @@ private fun EmptyState(onScan: () -> Unit, modifier: Modifier = Modifier) {
                 .keptClickable(onClick = onScan)
                 .padding(horizontal = 18.dp, vertical = 12.dp),
         )
+        Text(
+            "No receipt handy? Add one by hand",
+            style = MaterialTheme.typography.labelLarge,
+            color = k.muted,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .clip(CircleShape)
+                .keptClickable(role = Role.Button, onClick = onAddManually)
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+        )
+    }
+}
+
+/** Next to Scan: type a receipt in instead (online orders, lost paper, gifts). */
+@Composable
+private fun AddManuallyButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val k = Kept.colors
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { delay(520); appear.animateTo(1f, KeptMotion.pop()) }
+    Surface(
+        shape = CircleShape,
+        color = k.surface,
+        contentColor = k.accent,
+        shadowElevation = 10.dp,
+        modifier = modifier
+            .graphicsLayer {
+                alpha = appear.value.coerceIn(0f, 1f)
+                val s = 0.7f + 0.3f * appear.value
+                scaleX = s; scaleY = s
+                translationY = (1f - appear.value) * 40.dp.toPx()
+            }
+            .size(60.dp)
+            .clip(CircleShape)
+            .keptClickable(pressed = 0.9f, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Add a receipt by hand" },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(KeptIcons.Edit, contentDescription = null, modifier = Modifier.size(24.dp))
+        }
     }
 }
 
