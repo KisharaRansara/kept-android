@@ -21,7 +21,7 @@ android {
         versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 5
         versionName = "0.2.4"
         // The public repo whose releases the in-app updater reads.
-        buildConfigField("String", "UPDATE_REPO", "\"kish523/kept-android\"")
+        buildConfigField("String", "UPDATE_REPO", "\"KisharaRansara/kept-android\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

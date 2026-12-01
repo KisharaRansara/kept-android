@@ -34,7 +34,7 @@ Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions:
 ### Website
 
 `docs/` is the public website (GitHub Pages: **Settings › Pages › Deploy from a branch › main ›
-/docs**), served at https://kish523.github.io/kept-android/. It's plain HTML with self-hosted fonts:
+/docs**), served at https://kishararansara.github.io/kept-android/. It's plain HTML with self-hosted fonts:
 no cookies, no analytics, nothing loaded from other sites. `robots.txt` and `sitemap.xml` are for
 search engines; `images/social.png` is the link preview. Changes under `docs/` and to `README.md`
 don't trigger a new app build.
@@ -57,7 +57,7 @@ Local builds: `assembleDebug` uses the normal debug key; `assembleRelease` is si
 
 ### In-app updates
 
-The app reads `api.github.com/repos/kish523/kept-android/releases` (set in `app/build.gradle.kts`
+The app reads `api.github.com/repos/KisharaRansara/kept-android/releases` (set in `app/build.gradle.kts`
 as `UPDATE_REPO`) at most every few hours while open and once a day in the background, downloads a
 newer APK, checks it's Kept, newer, and signed with the same key, then installs it with
 `PackageInstaller`. Android 12+ installs silently once Kept has installed itself before; Android

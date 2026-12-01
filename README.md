@@ -9,8 +9,8 @@ Snap a receipt. Kept reads it, works out when the return window closes and when 
 and reminds you in time. Your receipts never leave your phone.</p>
 
 <p align="center">
-  <a href="https://github.com/kish523/kept-android/releases/latest"><b>Download Kept for Android</b></a>
-  · <a href="https://kish523.github.io/kept-android/">Website</a>
+  <a href="https://github.com/KisharaRansara/kept-android/releases/latest"><b>Download Kept for Android</b></a>
+  · <a href="https://kishararansara.github.io/kept-android/">Website</a>
   · Free and open source · Android 8.0 or later
 </p>
 
@@ -86,7 +86,7 @@ photos, files or microphone.
 
 ## Install
 
-1. On your phone, open the [latest release](https://github.com/kish523/kept-android/releases/latest)
+1. On your phone, open the [latest release](https://github.com/KisharaRansara/kept-android/releases/latest)
    and tap the `.apk` file under **Assets**.
 2. Open the download. If Android asks, allow your browser (or Files app) to install apps.
 3. Tap **Install**, open Kept, and scan your first receipt.
@@ -121,14 +121,14 @@ recovered.
 
 **Which receipts can it read?** Printed receipts, photos and PDFs, in many layouts and currencies.
 If one doesn't read well, you can fix the fields in a tap, and please
-[tell us](https://github.com/kish523/kept-android/issues) so Kept can learn that layout.
+[tell us](https://github.com/KisharaRansara/kept-android/issues) so Kept can learn that layout.
 
-**Found a problem or have an idea?** [Open an issue](https://github.com/kish523/kept-android/issues).
+**Found a problem or have an idea?** [Open an issue](https://github.com/KisharaRansara/kept-android/issues).
 
 ## Open source
 
 Kept is free and open source under the [Apache License 2.0](LICENSE). You're welcome to read the code,
 build it yourself, and send improvements. Ideas and bug reports go in
-[Issues](https://github.com/kish523/kept-android/issues).
+[Issues](https://github.com/KisharaRansara/kept-android/issues).
 
 Building Kept yourself? See [docs/DEVELOPING.md](docs/DEVELOPING.md).
