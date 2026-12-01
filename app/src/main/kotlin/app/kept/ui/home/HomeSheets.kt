@@ -401,7 +401,7 @@ fun SettingsContent(viewModel: HomeViewModel, mode: ThemeMode, dark: Boolean, on
                     action = "Code",
                     onClick = {
                         runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/kish523/kept-android")))
+                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/KisharaRansara/kept-android")))
                         }
                     },
                 )
@@ -435,7 +435,7 @@ fun SettingsContent(viewModel: HomeViewModel, mode: ThemeMode, dark: Boolean, on
                     .clip(CircleShape)
                     .keptClickable(pressed = 0.97f, role = Role.Button) {
                         runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/kish523")))
+                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/KisharaRansara")))
                         }
                     }
                     .semantics { contentDescription = "Made by Kishara Ransara. Opens their GitHub profile." }
