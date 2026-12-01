@@ -2,6 +2,7 @@
 
 ## 0.2.5: our new address
 
+**New address**
 - Kept's GitHub links and update checks now use its new address, `KisharaRansara/kept-android`.
 
 ## 0.2.4: add receipts without scanning
